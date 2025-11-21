@@ -1,0 +1,5 @@
+{
+  "name": "Social Pulse Calculator",
+  "description": "A real-time sentiment analysis tool that gauges public opinion on any topic, visualizing opposing perspectives and population distribution using AI and search grounding.",
+  "requestFramePermissions": []
+}
