@@ -3,25 +3,28 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig(({ mode }) => {
-    // Load env file based on `mode` in the current working directory.
-    // Set the third parameter to '' to load all env regardless of the `VITE_` prefix.
-    const env = loadEnv(mode, process.cwd(), '');
+    // Replace process.cwd() with path.resolve('.') to avoid type errors when Node types are missing
+    const env = loadEnv(mode, path.resolve('.'), '');
     return {
       server: {
         port: 3000,
         host: '0.0.0.0',
+        proxy: {
+          '/api': {
+            target: 'http://localhost:8000',
+            changeOrigin: true,
+            secure: false,
+          }
+        }
       },
       plugins: [react()],
       build: {
         outDir: 'build',
       },
-      define: {
-        // Map the process.env.API_KEY used in the app to the API_KEY variable from Render/system
-        'process.env.API_KEY': JSON.stringify(env.API_KEY || env.GEMINI_API_KEY),
-      },
       resolve: {
         alias: {
-          '@': path.resolve(__dirname, '.'),
+          // Replace __dirname with path.resolve('.') as __dirname is not available in some ESM/TS contexts
+          '@': path.resolve('.'),
         }
       }
     };
