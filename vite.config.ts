@@ -1,31 +1,28 @@
 import path from 'path';
-import { defineConfig, loadEnv } from 'vite';
+import { fileURLToPath } from 'url';
+import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
-export default defineConfig(({ mode }) => {
-    // Replace process.cwd() with path.resolve('.') to avoid type errors when Node types are missing
-    const env = loadEnv(mode, path.resolve('.'), '');
-    return {
-      server: {
-        port: 3000,
-        host: '0.0.0.0',
-        proxy: {
-          '/api': {
-            target: 'http://localhost:8000',
-            changeOrigin: true,
-            secure: false,
-          }
-        }
-      },
-      plugins: [react()],
-      build: {
-        outDir: 'build',
-      },
-      resolve: {
-        alias: {
-          // Replace __dirname with path.resolve('.') as __dirname is not available in some ESM/TS contexts
-          '@': path.resolve('.'),
-        }
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+  },
+  resolve: {
+    alias: {
+      '@': path.resolve(__dirname, './src'),
+    },
+  },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:8000',
+        changeOrigin: true,
       }
-    };
+    }
+  }
 });
